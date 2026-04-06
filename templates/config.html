@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}Configurações{% endblock %}
+{% block nav_config %}active{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h2>Configurações</h2>
+    <p>Configure a chave da API para análise com IA</p>
+  </div>
+</div>
+
+<div class="card" style="max-width: 600px;">
+  <div class="card-header">
+    <h3>Chave da API Anthropic (Claude)</h3>
+  </div>
+  <div class="card-body">
+    <div class="alert {% if has_key %}alert-info{% else %}alert-warning{% endif %}" style="margin-bottom: 20px;">
+      {% if has_key %}
+        <strong>Chave configurada:</strong> {{ api_key_masked }}
+      {% else %}
+        <strong>Nenhuma chave configurada.</strong> A análise com IA não funcionará sem a chave.
+      {% endif %}
+    </div>
+
+    <form action="/config" method="post">
+      <div class="form-group" style="margin-bottom: 16px;">
+        <label>API Key <span class="required">*</span></label>
+        <input type="password" name="api_key" required placeholder="sk-ant-api03-..." style="width: 100%;">
+      </div>
+      <p style="font-size: 11px; color: var(--text-muted); margin-bottom: 16px;">
+        Obtenha sua chave em <strong>console.anthropic.com</strong> > API Keys. A chave é salva localmente no servidor.
+      </p>
+      <button type="submit" class="btn btn-primary">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21H5a2 2 0 01-2-2V5a2 2 0 012-2h11l5 5v11a2 2 0 01-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+        Salvar Chave
+      </button>
+    </form>
+  </div>
+</div>
+{% endblock %}

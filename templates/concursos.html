@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% block title %}Concursos{% endblock %}
+{% block nav_concursos %}active{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h2>Concursos Cadastrados</h2>
+    <p>Concursos com regras pre-configuradas para analise rapida</p>
+  </div>
+  <a href="/concursos/novo" class="btn btn-primary btn-lg">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
+    Novo Concurso
+  </a>
+</div>
+
+{% if concursos|length > 0 %}
+<div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 16px;">
+  {% for c in concursos %}
+  <div class="card">
+    <div class="card-header">
+      <h3>{{ c.nome }}</h3>
+      <span class="badge badge-concluida">{{ c.banca }}</span>
+    </div>
+    <div class="card-body">
+      <p style="font-size: 12px; color: var(--text-muted);">
+        {% if c.orgao %}{{ c.orgao }} | {% endif %}
+        {% if c.ano %}{{ c.ano }}{% endif %}
+      </p>
+      {% if c.nota_maxima_total %}
+      <p style="font-size: 12px;">Nota maxima: <strong>{{ c.nota_maxima_total }}</strong> pontos</p>
+      {% endif %}
+      {% if c.formula %}
+      <p style="font-size: 11px; color: var(--accent);">Formula: {{ c.formula }}</p>
+      {% endif %}
+      <div style="display: flex; gap: 8px; margin-top: 12px;">
+        <a href="/concursos/{{ c.id }}" class="btn btn-primary btn-sm">Ver / Editar</a>
+        <a href="/nova?concurso_id={{ c.id }}" class="btn btn-success btn-sm">Nova Analise</a>
+        <button onclick="excluirConcurso({{ c.id }})" class="btn btn-danger btn-sm">Excluir</button>
+      </div>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% else %}
+<div class="card">
+  <div class="card-body">
+    <div class="empty-state">
+      <div class="icon">📚</div>
+      <h3>Nenhum concurso cadastrado</h3>
+      <p>Cadastre um concurso subindo o edital para criar regras pre-configuradas</p>
+      <a href="/concursos/novo" class="btn btn-primary">Cadastrar Concurso</a>
+    </div>
+  </div>
+</div>
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+<script>
+async function excluirConcurso(id) {
+  if (!confirm('Excluir este concurso e todas as suas regras?')) return;
+  const res = await fetch(`/concursos/${id}`, { method: 'DELETE' });
+  if (res.ok) location.reload();
+}
+</script>
+{% endblock %}

@@ -1,0 +1,132 @@
+{% extends "base.html" %}
+{% block title %}{{ concurso.nome }}{% endblock %}
+{% block nav_concursos %}active{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h2>{{ concurso.nome }}</h2>
+    <p>{{ concurso.banca }} {% if concurso.orgao %}| {{ concurso.orgao }}{% endif %} {% if concurso.ano %}| {{ concurso.ano }}{% endif %}</p>
+  </div>
+  <div style="display: flex; gap: 10px;">
+    <a href="/nova?concurso_id={{ concurso.id }}" class="btn btn-success btn-lg">Nova Analise deste Concurso</a>
+    <a href="/concursos" class="btn btn-outline">Voltar</a>
+  </div>
+</div>
+
+<!-- REGRAS GERAIS -->
+<div class="card" style="margin-bottom: 20px;">
+  <div class="card-header"><h3>Regras Gerais</h3></div>
+  <div class="card-body">
+    <form action="/concursos/{{ concurso.id }}/salvar" method="post">
+      <div class="form-grid">
+        <div class="form-group">
+          <label>Nome do Concurso</label>
+          <input type="text" name="nome" value="{{ concurso.nome }}">
+        </div>
+        <div class="form-group">
+          <label>Banca Executora</label>
+          <input type="text" name="banca" value="{{ concurso.banca }}">
+        </div>
+        <div class="form-group">
+          <label>Orgao</label>
+          <input type="text" name="orgao" value="{{ concurso.orgao or '' }}">
+        </div>
+        <div class="form-group">
+          <label>Ano</label>
+          <input type="text" name="ano" value="{{ concurso.ano or '' }}">
+        </div>
+        <div class="form-group">
+          <label>Nota Maxima Total</label>
+          <input type="number" step="0.01" name="nota_maxima_total" value="{{ concurso.nota_maxima_total or '' }}">
+        </div>
+        <div class="form-group">
+          <label>Nota Minima Aprovacao</label>
+          <input type="number" step="0.01" name="nota_minima_aprovacao" value="{{ concurso.nota_minima_aprovacao or '' }}">
+        </div>
+        <div class="form-group full">
+          <label>Formula de Calculo</label>
+          <input type="text" name="formula" value="{{ concurso.formula or '' }}" placeholder="Ex: NPD = NC - 4 x NE / TL">
+        </div>
+      </div>
+      <button type="submit" class="btn btn-primary" style="margin-top: 12px;">Salvar Alteracoes</button>
+    </form>
+  </div>
+</div>
+
+<!-- PROVAS DISCURSIVAS -->
+<div class="card" style="margin-bottom: 20px;">
+  <div class="card-header">
+    <h3>Provas Discursivas</h3>
+  </div>
+  <div class="card-body" style="padding: 0;">
+    {% if provas|length > 0 %}
+    <div class="table-container">
+      <table>
+        <thead>
+          <tr>
+            <th>PROVA</th>
+            <th>AREA</th>
+            <th>NOTA MAXIMA</th>
+            <th>% CONTEUDO</th>
+            <th>% PORTUGUES</th>
+            <th>FORMULA</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for p in provas %}
+          <tr>
+            <td><strong>{{ p.nome }}</strong></td>
+            <td>{{ p.area or '—' }}</td>
+            <td>{{ p.nota_maxima or '—' }}</td>
+            <td>{{ p.pct_conteudo or 50 }}%</td>
+            <td>{{ p.pct_portugues or 50 }}%</td>
+            <td style="font-size: 10px;">{{ p.formula or '—' }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <div class="empty-state" style="padding: 30px;">
+      <p>Nenhuma prova discursiva configurada</p>
+    </div>
+    {% endif %}
+  </div>
+</div>
+
+<!-- ANALISES DESTE CONCURSO -->
+<div class="card">
+  <div class="card-header">
+    <h3>Analises deste Concurso</h3>
+  </div>
+  <div class="card-body" style="padding: 0;">
+    {% if analises|length > 0 %}
+    <div class="table-container">
+      <table>
+        <thead>
+          <tr><th>CANDIDATO</th><th>NOTA BANCA</th><th>ESTIMADA</th><th>GANHO</th><th>STATUS</th><th></th></tr>
+        </thead>
+        <tbody>
+          {% for a in analises %}
+          <tr>
+            <td><strong>{{ a.nome_candidato }}</strong></td>
+            <td>{{ a.nota_banca or '—' }}</td>
+            <td>{{ a.nota_estimada or '—' }}</td>
+            <td>{% if a.potencial_ganho and a.potencial_ganho > 0 %}<strong style="color: var(--success);">+{{ "%.2f"|format(a.potencial_ganho) }}</strong>{% else %}—{% endif %}</td>
+            <td><span class="badge badge-{{ a.status }}">{{ a.status|upper }}</span></td>
+            <td><a href="/analise/{{ a.id }}" class="btn btn-primary btn-sm">Ver</a></td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <div class="empty-state" style="padding: 30px;">
+      <p>Nenhuma analise ainda</p>
+      <a href="/nova?concurso_id={{ concurso.id }}" class="btn btn-primary btn-sm">Criar Primeira Analise</a>
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+{% block title %}Novo Concurso{% endblock %}
+{% block nav_concursos %}active{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h2>Cadastrar Novo Concurso</h2>
+    <p>Suba o edital e o sistema extrai as regras automaticamente</p>
+  </div>
+</div>
+
+<form action="/concursos/novo" method="post" enctype="multipart/form-data">
+  <div class="card" style="margin-bottom: 24px;">
+    <div class="card-header"><h3>Edital do Concurso</h3></div>
+    <div class="card-body">
+      <div class="alert alert-info" style="margin-bottom: 16px;">
+        Suba o edital em PDF. O sistema vai extrair automaticamente: nome do concurso, banca, provas discursivas, nota maxima, formula de calculo e percentuais.
+      </div>
+      <div class="file-upload" id="drop-edital" style="max-width: 400px;">
+        <input type="file" name="edital" accept=".pdf" required onchange="fileSelected(this)">
+        <div class="icon">📄</div>
+        <div class="label">Edital do Concurso (PDF)</div>
+        <div class="hint">Arraste ou clique para selecionar</div>
+        <div class="file-name" id="fname"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card" style="margin-bottom: 24px;">
+    <div class="card-header"><h3>Dados Basicos (opcional — sera preenchido pelo edital)</h3></div>
+    <div class="card-body">
+      <div class="form-grid">
+        <div class="form-group">
+          <label>Nome do Concurso</label>
+          <input type="text" name="nome" placeholder="Sera extraido do edital">
+        </div>
+        <div class="form-group">
+          <label>Banca Executora</label>
+          <input type="text" name="banca" placeholder="Sera extraido do edital">
+        </div>
+        <div class="form-group">
+          <label>Orgao</label>
+          <input type="text" name="orgao" placeholder="Sera extraido do edital">
+        </div>
+        <div class="form-group">
+          <label>Ano</label>
+          <input type="text" name="ano" placeholder="Ex: 2025">
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div style="display: flex; gap: 12px; justify-content: flex-end;">
+    <a href="/concursos" class="btn btn-outline">Cancelar</a>
+    <button type="submit" class="btn btn-primary btn-lg">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+      Cadastrar e Extrair Regras
+    </button>
+  </div>
+</form>
+{% endblock %}
+
+{% block scripts %}
+<script>
+function fileSelected(input) {
+  const drop = document.getElementById('drop-edital');
+  const fname = document.getElementById('fname');
+  if (input.files.length > 0) {
+    drop.classList.add('has-file');
+    fname.textContent = input.files[0].name;
+  }
+}
+</script>
+{% endblock %}

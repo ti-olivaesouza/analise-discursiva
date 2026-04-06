@@ -1,0 +1,304 @@
+{% extends "base.html" %}
+{% block title %}Nova Análise{% endblock %}
+{% block nav_nova %}active{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h2>Nova Análise de Discursiva</h2>
+    <p>Preencha os dados do candidato e faça upload dos documentos</p>
+  </div>
+</div>
+
+<form action="/nova" method="post" enctype="multipart/form-data" id="formAnalise">
+  <!-- CONCURSO -->
+  {% if concursos_disponiveis and concursos_disponiveis|length > 0 %}
+  <div class="card" style="margin-bottom: 24px;">
+    <div class="card-header">
+      <h3>Concurso</h3>
+    </div>
+    <div class="card-body">
+      <div class="form-group">
+        <label>Selecione o concurso (opcional)</label>
+        <select name="concurso_id" id="selectConcurso" onchange="concursoSelecionado()">
+          <option value="">Generico — preencher manualmente</option>
+          {% for cc in concursos_disponiveis %}
+          <option value="{{ cc.id }}" {% if concurso_pre and concurso_pre.id == cc.id %}selected{% endif %}>{{ cc.nome }} ({{ cc.banca }})</option>
+          {% endfor %}
+        </select>
+      </div>
+      {% if concurso_pre %}
+      <div class="alert alert-info" style="margin-top: 8px;">
+        <strong>{{ concurso_pre.nome }}</strong> — {{ concurso_pre.banca }}
+        {% if concurso_pre.formula %} | Formula: {{ concurso_pre.formula }}{% endif %}
+      </div>
+      {% endif %}
+    </div>
+  </div>
+  {% endif %}
+
+  <!-- DADOS DO CANDIDATO -->
+  <div class="card" style="margin-bottom: 24px;">
+    <div class="card-header">
+      <h3>Dados do Candidato</h3>
+    </div>
+    <div class="card-body">
+      <div class="form-grid">
+        <div class="form-group">
+          <label>Nome completo <span class="required">*</span></label>
+          <input type="text" name="nome_candidato" required placeholder="Nome do candidato">
+        </div>
+        <div class="form-group">
+          <label>Telefone</label>
+          <input type="text" name="telefone" placeholder="(61) 99999-9999">
+        </div>
+        <div class="form-group">
+          <label>E-mail</label>
+          <input type="email" name="email" placeholder="email@exemplo.com">
+        </div>
+        <div class="form-group">
+          <label>Situação da discursiva</label>
+          <select name="situacao_recurso" id="situacaoSelect" onchange="atualizarCenario()">
+            <option value="nao_fez">Nota saiu — não fez recurso</option>
+            <option value="fez_sozinho">Nota saiu — fez recurso sozinho</option>
+            <option value="fez_especialista">Nota saiu — fez recurso com especialista</option>
+            <option value="nota_nao_saiu">Nota ainda não saiu</option>
+            <option value="nao_corrigida">Discursiva não foi corrigida (nota insuficiente na objetiva)</option>
+          </select>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- DADOS DO CONCURSO -->
+  <div class="card" style="margin-bottom: 24px;">
+    <div class="card-header">
+      <h3>Dados do Concurso</h3>
+    </div>
+    <div class="card-body">
+      <div class="form-grid">
+        <div class="form-group">
+          <label>Concurso <span class="required">*</span></label>
+          <input type="text" name="concurso" required placeholder="Ex: TJ-DFT 2025">
+        </div>
+        <div class="form-group">
+          <label>Banca <span class="required">*</span></label>
+          <input type="text" name="banca" required placeholder="Ex: CESPE/CEBRASPE">
+        </div>
+        <div class="form-group">
+          <label>Cargo <span class="required">*</span></label>
+          <input type="text" name="cargo" required placeholder="Ex: Analista Judiciário">
+        </div>
+        <div class="form-group">
+          <label>Data da prova</label>
+          <input type="date" name="data_prova">
+        </div>
+        <div class="form-group" id="notaGroup">
+          <label>Nota atribuída pela banca</label>
+          <input type="number" step="0.01" name="nota_banca" id="notaBanca" placeholder="Ex: 45.50">
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CENÁRIO INFO -->
+  <div class="card" style="margin-bottom: 24px;" id="cenarioCard">
+    <div class="card-body" style="padding: 16px 24px;">
+      <div class="alert alert-info" id="cenarioInfo" style="margin: 0;"></div>
+    </div>
+  </div>
+
+  <!-- DOCUMENTOS -->
+  <div class="card" style="margin-bottom: 24px;">
+    <div class="card-header">
+      <h3>Documentos</h3>
+    </div>
+    <div class="card-body">
+      <div class="upload-grid">
+        <div class="file-upload" id="drop-edital">
+          <input type="file" name="edital" accept=".pdf,.png,.jpg,.jpeg" required multiple onchange="filesSelected(this, 'drop-edital')">
+          <div class="icon">📄</div>
+          <div class="label">Edital do Concurso <span class="required">*</span></div>
+          <div class="hint">Pode enviar vários arquivos</div>
+          <div class="file-name" id="fname-edital"></div>
+        </div>
+
+        <div class="file-upload" id="drop-prova">
+          <input type="file" name="prova" accept=".pdf,.png,.jpg,.jpeg" required multiple onchange="filesSelected(this, 'drop-prova')">
+          <div class="icon">📝</div>
+          <div class="label">Prova / Espelho do Candidato <span class="required">*</span></div>
+          <div class="hint">Prova manuscrita e/ou espelho de correção</div>
+          <div class="file-name" id="fname-prova"></div>
+        </div>
+
+        <div class="file-upload" id="drop-boletim">
+          <input type="file" name="boletim" accept=".pdf,.png,.jpg,.jpeg" multiple onchange="filesSelected(this, 'drop-boletim')">
+          <div class="icon">📊</div>
+          <div class="label">Boletim de Desempenho</div>
+          <div class="hint">Notas detalhadas por critério/questão</div>
+          <div class="file-name" id="fname-boletim"></div>
+        </div>
+
+        <div class="file-upload" id="drop-padrao">
+          <input type="file" name="padrao" accept=".pdf,.png,.jpg,.jpeg" multiple onchange="filesSelected(this, 'drop-padrao')">
+          <div class="icon">✅</div>
+          <div class="label">Padrão de Respostas</div>
+          <div class="hint">Gabarito / redação ideal da banca</div>
+          <div class="file-name" id="fname-padrao"></div>
+        </div>
+      </div>
+
+      <div class="upload-grid" style="margin-top: 16px;">
+        <div class="file-upload" id="drop-recurso">
+          <input type="file" name="recurso" accept=".pdf,.png,.jpg,.jpeg" multiple onchange="filesSelected(this, 'drop-recurso')">
+          <div class="icon">📨</div>
+          <div class="label">Recurso Administrativo (RA)</div>
+          <div class="hint">Opcional — recurso que o candidato fez</div>
+          <div class="file-name" id="fname-recurso"></div>
+        </div>
+
+        <div class="file-upload" id="drop-resposta_ra">
+          <input type="file" name="resposta_ra" accept=".pdf,.png,.jpg,.jpeg" multiple onchange="filesSelected(this, 'drop-resposta_ra')">
+          <div class="icon">📋</div>
+          <div class="label">Resposta ao Recurso pela Banca</div>
+          <div class="hint">Opcional — resposta da banca ao RA</div>
+          <div class="file-name" id="fname-resposta_ra"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SUBMIT -->
+  <div style="display: flex; gap: 12px; justify-content: flex-end;">
+    <a href="/" class="btn btn-outline">Cancelar</a>
+    <button type="submit" class="btn btn-primary btn-lg">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+      Criar Análise
+    </button>
+  </div>
+</form>
+{% endblock %}
+
+{% block scripts %}
+<script>
+const cenarios = {
+  nao_fez: {
+    info: '<strong>Nota saiu, sem recurso.</strong> Envie todos os documentos disponíveis (edital, prova, espelho e padrão) para uma análise completa com estimativa de ganho.',
+    tipo: 'alert-info',
+    nota: true, espelho: true, padrao: true, recurso: false
+  },
+  fez_sozinho: {
+    info: '<strong>Nota saiu, recurso feito sozinho.</strong> Envie todos os documentos + resultado do recurso. Vamos verificar o que pode ser melhorado na via judicial.',
+    tipo: 'alert-info',
+    nota: true, espelho: true, padrao: true, recurso: true
+  },
+  fez_especialista: {
+    info: '<strong>Nota saiu, recurso com especialista.</strong> Envie todos os documentos + resultado do recurso. Vamos validar a análise e identificar potencial judicial.',
+    tipo: 'alert-info',
+    nota: true, espelho: true, padrao: true, recurso: true
+  },
+  nota_nao_saiu: {
+    info: '<strong>Nota ainda não saiu.</strong> Envie o edital e a prova do candidato. A IA vai estimar a nota com base nos critérios do edital.',
+    tipo: 'alert-warning',
+    nota: false, espelho: false, padrao: false, recurso: false
+  },
+  nao_corrigida: {
+    info: '<strong>Discursiva não corrigida (eliminado na objetiva).</strong> Envie o edital e a prova. A IA vai estimar quanto o candidato tiraria na discursiva para avaliar se vale ação judicial para ter a prova corrigida.',
+    tipo: 'alert-warning',
+    nota: false, espelho: false, padrao: true, recurso: false
+  }
+};
+
+function atualizarCenario() {
+  const sel = document.getElementById('situacaoSelect').value;
+  const c = cenarios[sel];
+  const info = document.getElementById('cenarioInfo');
+  const card = document.getElementById('cenarioCard');
+
+  info.innerHTML = c.info;
+  info.className = 'alert ' + c.tipo;
+  card.style.display = '';
+
+  // Nota
+  const notaGroup = document.getElementById('notaGroup');
+  const notaInput = document.getElementById('notaBanca');
+  if (c.nota) {
+    notaGroup.style.opacity = '1';
+    notaInput.placeholder = 'Ex: 45.50';
+  } else {
+    notaGroup.style.opacity = '0.5';
+    notaInput.value = '';
+    notaInput.placeholder = 'Não se aplica neste cenário';
+  }
+
+  // Documentos opcionais
+  const espelho = document.getElementById('drop-espelho');
+  const padrao = document.getElementById('drop-padrao');
+  const recurso = document.getElementById('drop-recurso').parentElement;
+
+  espelho.style.opacity = c.espelho ? '1' : '0.5';
+  padrao.style.opacity = c.padrao ? '1' : '0.5';
+  recurso.style.display = c.recurso ? '' : 'none';
+}
+
+// Inicializar
+document.addEventListener('DOMContentLoaded', atualizarCenario);
+
+// Dados dos concursos cadastrados
+const concursosData = {
+  {% for cc in concursos_disponiveis %}
+  "{{ cc.id }}": {"nome": "{{ cc.nome }}", "banca": "{{ cc.banca }}", "orgao": "{{ cc.orgao or '' }}"},
+  {% endfor %}
+};
+
+function concursoSelecionado() {
+  const sel = document.getElementById('selectConcurso');
+  const id = sel.value;
+  const editalDrop = document.getElementById('drop-edital');
+
+  if (id && concursosData[id]) {
+    const c = concursosData[id];
+    // Preencher campos do concurso
+    const concursoInput = document.querySelector('input[name="concurso"]');
+    const bancaInput = document.querySelector('input[name="banca"]');
+    if (concursoInput) concursoInput.value = c.nome;
+    if (bancaInput) bancaInput.value = c.banca;
+
+    // Edital opcional quando concurso selecionado
+    if (editalDrop) {
+      const editalInput = editalDrop.querySelector('input[type="file"]');
+      if (editalInput) editalInput.removeAttribute('required');
+      editalDrop.style.opacity = '0.5';
+      editalDrop.querySelector('.hint').textContent = 'Opcional — ja cadastrado no concurso';
+    }
+  } else {
+    // Generico — edital obrigatorio
+    if (editalDrop) {
+      const editalInput = editalDrop.querySelector('input[type="file"]');
+      if (editalInput) editalInput.setAttribute('required', '');
+      editalDrop.style.opacity = '1';
+      editalDrop.querySelector('.hint').textContent = 'Pode enviar varios arquivos';
+    }
+  }
+}
+
+// Inicializar se veio com concurso pre-selecionado
+document.addEventListener('DOMContentLoaded', function() {
+  const sel = document.getElementById('selectConcurso');
+  if (sel && sel.value) concursoSelecionado();
+});
+
+function filesSelected(input, dropId) {
+  const drop = document.getElementById(dropId);
+  const fname = document.getElementById('fname-' + dropId.replace('drop-', ''));
+  if (input.files.length > 0) {
+    drop.classList.add('has-file');
+    const names = Array.from(input.files).map(f => f.name);
+    fname.textContent = names.length === 1 ? names[0] : `${names.length} arquivos: ${names.join(', ')}`;
+  } else {
+    drop.classList.remove('has-file');
+    fname.textContent = '';
+  }
+}
+</script>
+{% endblock %}

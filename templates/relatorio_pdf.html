@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap');
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: 'Inter', sans-serif;
+    color: #1a1a1a;
+    font-size: 13px;
+    line-height: 1.6;
+    padding: 0 36px;
+  }
+
+  @page {
+    size: A4;
+    margin: 12mm 0 12mm 0;
+  }
+
+  .header {
+    background: #1a1e2e;
+    margin: 0 -40px;
+    padding: 16px 40px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 16px;
+  }
+  .header h1 { color: #fff; font-size: 20px; font-weight: 800; letter-spacing: 3px; }
+  .header .sub { color: #8fa8cb; font-size: 9px; letter-spacing: 5px; }
+  .header .right { text-align: right; color: #8fa8cb; font-size: 9px; }
+  .header .right .doc { font-size: 15px; font-weight: 800; color: #fff; }
+
+  .title-bar {
+    text-align: center;
+    margin-bottom: 14px;
+  }
+  .title-bar .badge {
+    display: inline-block;
+    background: #2d3a5a;
+    color: #fff;
+    font-size: 8px;
+    letter-spacing: 3px;
+    padding: 4px 16px;
+    font-weight: 700;
+    margin-bottom: 6px;
+  }
+  .title-bar h2 { font-size: 22px; font-weight: 900; }
+  .title-bar p { font-size: 11px; color: #666; margin-top: 3px; }
+
+  .section-title {
+    font-size: 11px;
+    letter-spacing: 3px;
+    font-weight: 800;
+    color: #2d3a5a;
+    margin: 14px 0 8px;
+    padding-bottom: 5px;
+    border-bottom: 2.5px solid #4c7ef5;
+  }
+
+  .info-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 3px 20px;
+    margin-bottom: 10px;
+  }
+  .info-item {
+    display: flex;
+    gap: 6px;
+    font-size: 12px;
+    padding: 3px 0;
+    border-bottom: 1px dotted #ddd;
+  }
+  .info-item .label { font-weight: 700; min-width: 100px; color: #2d3a5a; }
+
+  .kpi-row {
+    display: flex;
+    gap: 10px;
+    margin: 10px 0;
+  }
+  .kpi-box {
+    flex: 1;
+    background: #1a1e2e;
+    border-radius: 8px;
+    padding: 12px;
+    text-align: center;
+  }
+  .kpi-box .number { font-size: 28px; font-weight: 900; color: #4c7ef5; }
+  .kpi-box .number.green { color: #22c55e; }
+  .kpi-box .number.red { color: #ef4444; }
+  .kpi-box .lbl { font-size: 8px; letter-spacing: 1.5px; color: #8fa8cb; font-weight: 600; margin-top: 3px; }
+
+  .resumo-box {
+    background: #e8eef9;
+    border: 1px solid #c8d6e9;
+    border-radius: 6px;
+    padding: 10px 14px;
+    margin: 8px 0;
+    font-size: 12px;
+    line-height: 1.7;
+  }
+
+  table { width: 100%; border-collapse: collapse; margin: 8px 0; }
+  table th {
+    text-align: left;
+    padding: 6px 8px;
+    font-size: 9px;
+    letter-spacing: 1.5px;
+    font-weight: 800;
+    color: #666;
+    border-bottom: 2px solid #1a1e2e;
+  }
+  table td { padding: 6px 8px; font-size: 11px; border-bottom: 1px solid #eee; vertical-align: top; }
+
+  .positive { color: #22c55e; font-weight: 700; }
+
+  .irreg {
+    border-left: 3px solid #ef4444;
+    background: #fef2f2;
+    padding: 7px 12px;
+    margin-bottom: 5px;
+    border-radius: 0 6px 6px 0;
+    page-break-inside: avoid;
+  }
+  .irreg.media { border-left-color: #f59e0b; background: #fffbeb; }
+  .irreg.baixa { border-left-color: #4c7ef5; background: #e8eef9; }
+  .irreg h4 { font-size: 12px; margin-bottom: 3px; }
+  .irreg p { font-size: 11px; color: #555; line-height: 1.5; }
+
+  .badge-inline {
+    display: inline-block;
+    padding: 1px 7px;
+    border-radius: 3px;
+    font-size: 9px;
+    font-weight: 700;
+    color: #fff;
+  }
+  .badge-alta { background: #22c55e; }
+  .badge-media { background: #f59e0b; }
+  .badge-baixa { background: #ef4444; }
+
+  .disclaimer {
+    background: #f5f5f5;
+    border: 1px solid #ddd;
+    border-radius: 6px;
+    padding: 10px 14px;
+    font-size: 10px;
+    color: #666;
+    line-height: 1.6;
+    margin: 12px 0;
+  }
+
+  .cta-box {
+    background: #1a1e2e;
+    border-radius: 8px;
+    padding: 18px 24px;
+    margin: 14px 0;
+    text-align: center;
+    page-break-inside: avoid;
+  }
+  .cta-box h3 { color: #fff; font-size: 15px; margin-bottom: 5px; }
+  .cta-box p { color: #8fa8cb; font-size: 12px; }
+  .cta-box .phone { color: #4c7ef5; font-size: 18px; font-weight: 800; margin-top: 8px; }
+
+  .footer-line {
+    margin: 14px -40px 0;
+    border-top: 2px solid #1a1e2e;
+    padding: 8px 40px;
+    font-size: 7px;
+    color: #999;
+    display: flex;
+    justify-content: space-between;
+  }
+  .footer-line .left { font-weight: 600; color: #2d3a5a; }
+
+  .conclusao-box { page-break-inside: avoid; }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="header">
+  <div>
+    <h1>OLIVA & SOUZA</h1>
+    <div class="sub">A D V O G A D O S</div>
+  </div>
+  <div class="right">
+    ANÁLISE PRÉVIA<br>
+    <span class="doc">AD-{{ "%03d"|format(analise.id) }}</span>
+  </div>
+</div>
+
+<!-- TÍTULO -->
+<div class="title-bar">
+  <div class="badge">A N Á L I S E &nbsp; P R É V I A &nbsp; D E &nbsp; D I S C U R S I V A</div>
+  <h2>RELATÓRIO DE ANÁLISE</h2>
+  <p>{{ analise.concurso }} — {{ analise.banca }} — {{ analise.cargo }}</p>
+</div>
+
+<!-- DADOS -->
+<div class="section-title">DADOS DO CANDIDATO E CONCURSO</div>
+<div class="info-grid">
+  <div class="info-item"><span class="label">Candidato:</span> {{ analise.nome_candidato }}</div>
+  <div class="info-item"><span class="label">Concurso:</span> {{ analise.concurso }}</div>
+  <div class="info-item"><span class="label">Telefone:</span> {{ analise.telefone or '—' }}</div>
+  <div class="info-item"><span class="label">Banca:</span> {{ analise.banca }}</div>
+  <div class="info-item"><span class="label">E-mail:</span> {{ analise.email or '—' }}</div>
+  <div class="info-item"><span class="label">Cargo:</span> {{ analise.cargo }}</div>
+  <div class="info-item"><span class="label">Data da prova:</span> {{ analise.data_prova or '—' }}</div>
+  <div class="info-item"><span class="label">Nota da banca:</span> <strong>{{ analise.nota_banca if analise.nota_banca else 'Não divulgada' }}</strong></div>
+</div>
+
+<!-- RESULTADO -->
+<div class="section-title">RESULTADO DA ANÁLISE</div>
+<div class="kpi-row">
+  <div class="kpi-box">
+    <div class="number red">{{ analise.nota_banca if analise.nota_banca else '—' }}</div>
+    <div class="lbl">NOTA DA BANCA</div>
+  </div>
+  <div class="kpi-box">
+    <div class="number">{{ "%.2f"|format(analise.nota_estimada) if analise.nota_estimada else '—' }}</div>
+    <div class="lbl">NOTA ESTIMADA JUSTA</div>
+  </div>
+  <div class="kpi-box">
+    <div class="number green">+{{ "%.2f"|format(analise.potencial_ganho) if analise.potencial_ganho else '0' }}</div>
+    <div class="lbl">POTENCIAL DE GANHO</div>
+  </div>
+  <div class="kpi-box">
+    <div class="number" style="font-size: 20px;">{{ analise.viabilidade or '—' }}</div>
+    <div class="lbl">VIABILIDADE JUDICIAL</div>
+  </div>
+</div>
+
+{% if resultado and resultado.nota_ponderada and resultado.fator_ponderacao and resultado.fator_ponderacao != 'sem ponderação' %}
+<div class="resumo-box" style="text-align: center; margin: 0 0 10px;">
+  <strong>Nota Ponderada Estimada: {{ "%.2f"|format(resultado.nota_ponderada) }} pontos</strong><br>
+  <span style="font-size: 10px; color: #555;">{{ resultado.fator_ponderacao }}</span>
+</div>
+{% endif %}
+
+{% if resultado and resultado.formula_nota %}
+<div class="section-title">CÁLCULO DA NOTA CONFORME EDITAL</div>
+<div class="resumo-box" style="margin: 0 0 10px;">
+  <strong>Fórmula:</strong> {{ resultado.formula_nota }}<br>
+  {% if resultado.nota_minima_aprovacao %}
+  <span style="font-size: 11px;">Nota mínima para aprovação: <strong>{{ resultado.nota_minima_aprovacao }} pontos</strong></span><br>
+  {% endif %}
+  {% if resultado.nc_estimado %}
+  <span style="font-size: 11px;">NC (nota de conteúdo) estimada: <strong>{{ "%.2f"|format(resultado.nc_estimado) }} pontos</strong></span><br>
+  {% endif %}
+  {% if resultado.calculo_detalhado %}
+  <br><strong>Aplicação da fórmula:</strong><br>
+  {% for calc in resultado.calculo_detalhado %}
+  <div style="background: #f0f4ff; border-radius: 6px; padding: 8px 12px; margin: 6px 0; font-size: 11px;">
+    <strong>{{ calc.prova }}:</strong><br>
+    Banca: NC={{ calc.NC_banca }}, NE={{ calc.NE }}, TL={{ calc.TL }} → NPD = {{ calc.NC_banca }} - 4×{{ calc.NE }}÷{{ calc.TL }} = <strong>{{ calc.NPD_banca }}</strong><br>
+    Estimado: NC={{ calc.NC_estimado }}, NE={{ calc.NE }}, TL={{ calc.TL }} → NPD = {{ calc.NC_estimado }} - 4×{{ calc.NE }}÷{{ calc.TL }} = <strong>{{ calc.NPD_estimado }}</strong><br>
+    <span style="color: #22c55e; font-weight: 700;">Ganho estimado: +{{ calc.ganho }} pontos</span>
+  </div>
+  {% endfor %}
+  {% elif resultado.descricao_formula %}
+  <span style="font-size: 10px; color: #555;">{{ resultado.descricao_formula }}</span>
+  {% endif %}
+</div>
+{% endif %}
+
+<!-- RESUMO POR QUESTÃO -->
+{% if resultado and resultado.questoes %}
+<div class="section-title">ANÁLISE POR QUESTÃO</div>
+{% for q in resultado.questoes %}
+<div style="background: {% if q.status == 'mantida' %}#f0fdf4{% elif q.ganho > 0 %}#e8eef9{% else %}#fafafa{% endif %}; border: 1px solid {% if q.status == 'mantida' %}#bbf7d0{% elif q.ganho > 0 %}#c8d6e9{% else %}#e0e0e0{% endif %}; border-radius: 8px; padding: 10px 14px; margin-bottom: 8px; font-size: 11px; page-break-inside: avoid;">
+  <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px;">
+    <strong style="font-size: 12px;">{{ q.questao }}</strong>
+    <span style="font-size: 10px; padding: 2px 8px; border-radius: 4px; font-weight: 700; color: #fff; background: {% if q.status == 'mantida' %}#22c55e{% elif q.ganho > 0 %}#4c7ef5{% else %}#999{% endif %};">{{ q.status|upper }}</span>
+  </div>
+  <div style="display: flex; gap: 16px; font-size: 11px; color: #555;">
+    <span>Nota da banca: <strong>{{ q.npd_banca if q.npd_banca is not none else '—' }}</strong></span>
+    <span>Nota estimada: <strong>{{ q.npd_estimado }}</strong></span>
+    {% if q.ganho and q.ganho > 0 %}<span style="color: #22c55e; font-weight: 700;">Ganho: +{{ q.ganho }}</span>{% endif %}
+  </div>
+  {% if q.conteudo_banca is defined and q.conteudo_banca %}
+  <div style="display: flex; gap: 16px; font-size: 10px; color: #666; margin-top: 4px;">
+    <span>Conteudo: banca {{ q.conteudo_banca }} / estimada {{ q.conteudo_estimado }}</span>
+    <span>Portugues: banca {{ q.portugues_banca }} / estimada {{ q.portugues_estimado }}</span>
+  </div>
+  {% endif %}
+  {% if q.observacao %}<div style="margin-top: 4px; font-size: 10px; color: #666;">{{ q.observacao }}</div>{% endif %}
+</div>
+{% endfor %}
+{% endif %}
+
+<!-- RESUMO -->
+{% if resultado and resultado.resumo %}
+<div class="section-title">RESUMO GERAL</div>
+<div class="resumo-box">{{ resultado.resumo }}</div>
+{% endif %}
+
+<!-- CRITÉRIOS -->
+{% if criterios|length > 0 %}
+<div class="section-title">DETALHAMENTO POR CRITÉRIO</div>
+{% for c in criterios %}
+<div style="border: 1px solid #e0e0e0; border-radius: 8px; margin-bottom: 10px; page-break-inside: avoid; overflow: hidden;">
+  <div style="padding: 10px 14px; background: #f8f9fb; border-bottom: 1px solid #e0e0e0;">
+    <div style="font-size: 12px; font-weight: 700; margin-bottom: 6px;">{{ c.criterio }}</div>
+    <div style="display: flex; gap: 16px; font-size: 12px;">
+      {% if c.maximo %}<span style="color: #999;">Max: <strong>{{ c.maximo }}</strong></span>{% endif %}
+      <span style="color: #666;">Banca: <strong>{{ c.nota_banca if c.nota_banca is not none else '—' }}</strong></span>
+      <span style="color: #2d3a5a;">Estimada: <strong>{{ c.nota_estimada if c.nota_estimada is not none else '—' }}</strong></span>
+      <span>{% if c.diferenca and c.diferenca > 0 %}<span style="color: #22c55e; font-weight: 700;">+{{ "%.2f"|format(c.diferenca) }}</span>{% elif c.diferenca %}{{ "%.2f"|format(c.diferenca) }}{% else %}—{% endif %}</span>
+    </div>
+  </div>
+  {% if c.observacao and c.observacao != '—' %}
+  <div style="padding: 10px 14px; font-size: 12px; color: #333; line-height: 1.7;">{{ c.observacao }}</div>
+  {% endif %}
+</div>
+{% endfor %}
+{% endif %}
+
+<!-- IRREGULARIDADES -->
+{% if irregularidades|length > 0 %}
+<div class="section-title">IRREGULARIDADES ENCONTRADAS ({{ irregularidades|length }})</div>
+{% for irr in irregularidades %}
+<div class="irreg {{ irr.gravidade }}">
+  <h4>
+    <span class="badge-inline badge-{{ irr.gravidade }}">{{ irr.gravidade|upper }}</span>
+    &nbsp;{{ irr.descricao }}
+  </h4>
+  {% if irr.fundamentacao %}
+  <p><strong>Fundamentação:</strong> {{ irr.fundamentacao }}</p>
+  {% endif %}
+</div>
+{% endfor %}
+{% endif %}
+
+<!-- CONCLUSÃO -->
+<div class="conclusao-box">
+  <div class="section-title">CONCLUSÃO</div>
+  <div class="resumo-box">
+    <strong>Viabilidade de ação judicial:</strong> {{ analise.viabilidade or '—' }}<br>
+    <strong>Ganho estimado:</strong> +{{ "%.2f"|format(analise.potencial_ganho) if analise.potencial_ganho else '0' }} pontos<br>
+    <strong>Irregularidades identificadas:</strong> {{ analise.irregularidades_count or 0 }}<br><br>
+    Com base na análise dos critérios do edital, comparação com o padrão de respostas e verificação da correção da banca, identificamos fundamentos técnicos e jurídicos que sustentam pedido de majoração da nota na via judicial.
+  </div>
+
+  <div class="disclaimer">
+    <strong>OBSERVAÇÃO:</strong> Esta análise é preliminar e não substitui parecer jurídico completo. Os valores apresentados são estimativas baseadas na análise dos documentos fornecidos. Para uma avaliação detalhada, estratégia jurídica personalizada e parecer completo de professor especialista, agende sua reunião gratuita com nossos especialistas.
+  </div>
+
+  <div class="cta-box">
+    <h3>Agende sua Reunião Gratuita</h3>
+    <p>Converse com nosso especialista e conheça a estratégia jurídica para majorar sua nota</p>
+    <div class="phone">(61) 99426-6868</div>
+    <p style="margin-top: 3px;">atendimento@olivaesouza.com.br</p>
+  </div>
+</div>
+
+<!-- FOOTER -->
+<div class="footer-line">
+  <div class="left">Oliva & Souza Advogados</div>
+  <div>(61) 99426-6868 &nbsp;|&nbsp; atendimento@olivaesouza.com.br</div>
+</div>
+
+</body>
+</html>
